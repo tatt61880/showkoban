@@ -5,33 +5,16 @@
   return;
 
   function onloadApp() {
-    const queryStrs = location.href.split('?')[1];
-    if (queryStrs === undefined) return res;
+    const params = new URLSearchParams(location.search);
+    const w = Number(params.get('w'));
+    const h = Number(params.get('h'));
+    const s = params.get('s');
+    if (!Number.isSafeInteger(w) || w <= 0 || !Number.isSafeInteger(h) || h <= 0 || !s?.trim()) return;
 
-    let w;
-    let h;
-    let s;
-
-    for (const queryStr of queryStrs.split('&')) {
-      const paramArray = queryStr.split('=');
-      const paramName = paramArray[0];
-      const paramVal = paramArray[1];
-      switch (paramName) {
-        case 'w':
-          w = Number(paramVal);
-          break;
-        case 'h':
-          h = Number(paramVal);
-          break;
-        case 's':
-          s = paramVal;
-          break;
-      }
-    }
-
-    const base = 'https://tatt61880.github.io/symmetry-puzzle/';
-    const query = `?mode=point&h=${h}&w=${w}&s=${s}`;
-    const a = document.getElementById('link');
-    a.setAttribute('href', `${base}${query}`);
+    // 移転先は盤面文字列の括弧をそのまま読み取る。
+    const link = document.getElementById('link');
+    const url = new URL(link.href);
+    url.search = `?mode=point&h=${h}&w=${w}&s=${encodeURIComponent(s)}`;
+    link.href = url.href;
   }
 })();
